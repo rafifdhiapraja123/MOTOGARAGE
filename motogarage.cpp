@@ -221,52 +221,39 @@ void tampilkanSemuaMLL(const MLLBengkel& L) {
 }
 
 // ============================================================================
-// IMPLEMENTASI 3: BINARY SEARCH TREE (KATALOG PAKET MODIFIKASI)
+// IMPLEMENTASI 3: BINARY SEARCH TREE (KATALOG PAKET - KEY: KODE PAKET UNIK)
 // ============================================================================
 NodeBSTPaket* insertBST(NodeBSTPaket* root, string kode, string nama, int harga) {
     if (root == nullptr) {
         return new NodeBSTPaket{kode, nama, harga, nullptr, nullptr};
     }
-    if (harga < root->harga) {
+    if (kode < root->kodePaket) {
         root->left = insertBST(root->left, kode, nama, harga);
-    } else if (harga > root->harga) {
+    } else if (kode > root->kodePaket) {
         root->right = insertBST(root->right, kode, nama, harga);
     }
+    // Jika kode == root->kodePaket, tidak disisipkan (menjaga keunikan Primary Key)
     return root;
 }
 
-NodeBSTPaket* searchBSTByHarga(NodeBSTPaket* root, int harga) {
-    if (root == nullptr || root->harga == harga) return root;
-    if (harga < root->harga) return searchBSTByHarga(root->left, harga);
-    return searchBSTByHarga(root->right, harga);
-}
-
 NodeBSTPaket* searchBSTByKode(NodeBSTPaket* root, string kode) {
-    if (root == nullptr) return nullptr;
-    if (root->kodePaket == kode) return root;
-    NodeBSTPaket* kiri = searchBSTByKode(root->left, kode);
-    if (kiri != nullptr) return kiri;
+    if (root == nullptr || root->kodePaket == kode) return root;
+    if (kode < root->kodePaket) return searchBSTByKode(root->left, kode);
     return searchBSTByKode(root->right, kode);
 }
 
-NodeBSTPaket* findMinBST(NodeBSTPaket* root) {
+NodeBSTPaket* findMinKodeBST(NodeBSTPaket* root) {
     if (root == nullptr) return nullptr;
     while (root->left != nullptr) root = root->left;
     return root;
 }
 
-NodeBSTPaket* findMaxBST(NodeBSTPaket* root) {
-    if (root == nullptr) return nullptr;
-    while (root->right != nullptr) root = root->right;
-    return root;
-}
-
-NodeBSTPaket* deleteBST(NodeBSTPaket* root, int harga) {
+NodeBSTPaket* deleteBSTByKode(NodeBSTPaket* root, string kode) {
     if (root == nullptr) return root;
-    if (harga < root->harga) {
-        root->left = deleteBST(root->left, harga);
-    } else if (harga > root->harga) {
-        root->right = deleteBST(root->right, harga);
+    if (kode < root->kodePaket) {
+        root->left = deleteBSTByKode(root->left, kode);
+    } else if (kode > root->kodePaket) {
+        root->right = deleteBSTByKode(root->right, kode);
     } else {
         if (root->left == nullptr) {
             NodeBSTPaket* temp = root->right;
@@ -277,13 +264,21 @@ NodeBSTPaket* deleteBST(NodeBSTPaket* root, int harga) {
             delete root;
             return temp;
         }
-        NodeBSTPaket* temp = findMinBST(root->right);
+        NodeBSTPaket* temp = findMinKodeBST(root->right);
         root->kodePaket = temp->kodePaket;
         root->namaPaket = temp->namaPaket;
         root->harga = temp->harga;
-        root->right = deleteBST(root->right, temp->harga);
+        root->right = deleteBSTByKode(root->right, temp->kodePaket);
     }
     return root;
+}
+
+void cariMinMaxHargaBST(NodeBSTPaket* root, NodeBSTPaket*& minNode, NodeBSTPaket*& maxNode) {
+    if (root == nullptr) return;
+    if (minNode == nullptr || root->harga < minNode->harga) minNode = root;
+    if (maxNode == nullptr || root->harga > maxNode->harga) maxNode = root;
+    cariMinMaxHargaBST(root->left, minNode, maxNode);
+    cariMinMaxHargaBST(root->right, minNode, maxNode);
 }
 
 void inorderBST(NodeBSTPaket* root) {
@@ -369,9 +364,10 @@ void tampilkanStatistikaLengkap(const QueueAntrean& Q, const MLLBengkel& L, Node
         p = p->next;
     }
 
-    // 2. Min & Max Harga Paket dari BST
-    NodeBSTPaket* minPaket = findMinBST(rootBST);
-    NodeBSTPaket* maxPaket = findMaxBST(rootBST);
+// 2. Min & Max Harga Paket dari BST
+    NodeBSTPaket* minPaket = nullptr;
+    NodeBSTPaket* maxPaket = nullptr;
+    cariMinMaxHargaBST(rootBST, minPaket, maxPaket);
 
     // 3. Counting, Min, Max, Average Pendapatan dari Stack Nota Selesai
     int jmlSelesai = 0;

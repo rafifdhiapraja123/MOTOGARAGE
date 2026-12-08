@@ -51,17 +51,17 @@ int main() {
         }
 
         switch (pilihan) {
-            case 1: { // MENU QUEUE
+           case 1: { // MENU QUEUE
                 int sub;
                 cetakGaris('-', 68);
                 cout << "MENU ANTREAN: [1] Tambah Antrean  [2] Panggil Masuk Bengkel (Dequeue)  [3] Lihat Antrean\nPilih: ";
                 cin >> sub;
                 if (sub == 1) {
                     string plat, nama, motor;
-                    cout << "Masukkan Plat Nomor (tanpa spasi, cth: R4455AA): "; cin >> plat;
+                    cout << "Plat Nomor (tanpa spasi, cth: R1234AB) : "; cin >> plat;
                     cin.ignore();
-                    cout << "Masukkan Nama Pelanggan : "; getline(cin, nama);
-                    cout << "Masukkan Konsep Motor   : "; getline(cin, motor);
+                    cout << "Nama Pelanggan (cth: Budi Santoso)     : "; getline(cin, nama);
+                    cout << "Jenis/Konsep Motor (cth: CB150 - Japstyle): "; getline(cin, motor);
                     enqueueMotor(antrean, plat, nama, motor);
                     cout << "\n[OK] Motor " << plat << " berhasil masuk ke antrean belakang!" << endl;
                 } else if (sub == 2) {
@@ -152,8 +152,8 @@ int main() {
             case 3: { // MENU BINARY SEARCH TREE
                 int sub;
                 cetakGaris('-', 68);
-                cout << "MENU BST: [1] Lihat Katalog (Urut Termurah)  [2] Tambah Paket Baru\n"
-                     << "          [3] Cari Paket by Harga            [4] Hapus Paket by Harga\nPilih: ";
+                cout << "MENU BST: [1] Lihat Katalog (Urut Kode)  [2] Tambah Paket Baru\n"
+                     << "          [3] Cari Paket by Kode         [4] Hapus Paket by Kode\nPilih: ";
                 cin >> sub;
                 if (sub == 1) {
                     cetakGaris('-', 68);
@@ -164,27 +164,35 @@ int main() {
                 } else if (sub == 2) {
                     string kode, nama;
                     int harga;
-                    cout << "Kode Paket (cth: PKT06): "; cin >> kode;
-                    cin.ignore();
-                    cout << "Nama Paket Modifikasi  : "; getline(cin, nama);
-                    cout << "Harga Paket (unik)     : "; cin >> harga;
-                    katalogBST = insertBST(katalogBST, kode, nama, harga);
-                    cout << "[OK] Paket baru berhasil dimasukkan ke Binary Search Tree!" << endl;
+                    cout << "Kode Paket Unik (cth: PKT06)         : "; cin >> kode;
+                    if (searchBSTByKode(katalogBST, kode) != nullptr) {
+                        cout << "\n[GAGAL] Kode paket '" << kode << "' sudah terdaftar! Gunakan kode lain." << endl;
+                    } else {
+                        cin.ignore();
+                        cout << "Nama Paket (cth: Ganti Ban Tubeless) : "; getline(cin, nama);
+                        cout << "Harga Paket (angka saja, cth: 200000): "; cin >> harga;
+                        katalogBST = insertBST(katalogBST, kode, nama, harga);
+                        cout << "\n[OK] Paket '" << kode << "' berhasil ditambahkan ke Katalog BST!" << endl;
+                    }
                 } else if (sub == 3) {
-                    int harga;
-                    cout << "Masukkan nominal harga paket yang dicari: "; cin >> harga;
-                    NodeBSTPaket* hasil = searchBSTByHarga(katalogBST, harga);
+                    string kode;
+                    cout << "Masukkan Kode Paket yang dicari (cth: PKT02): "; cin >> kode;
+                    NodeBSTPaket* hasil = searchBSTByKode(katalogBST, kode);
                     if (hasil != nullptr) {
                         cout << "[DITEMUKAN] [" << hasil->kodePaket << "] " << hasil->namaPaket 
                              << " - Rp " << hasil->harga << endl;
                     } else {
-                        cout << "[!] Tidak ada paket dengan harga Rp " << harga << endl;
+                        cout << "[!] Paket dengan kode '" << kode << "' tidak ditemukan." << endl;
                     }
                 } else if (sub == 4) {
-                    int harga;
-                    cout << "Masukkan nominal harga paket yang akan dihapus: "; cin >> harga;
-                    katalogBST = deleteBST(katalogBST, harga);
-                    cout << "[OK] Proses penghapusan node pada BST selesai." << endl;
+                    string kode;
+                    cout << "Masukkan Kode Paket yang akan dihapus (cth: PKT05): "; cin >> kode;
+                    if (searchBSTByKode(katalogBST, kode) == nullptr) {
+                        cout << "[!] Gagal menghapus: Kode paket '" << kode << "' tidak ditemukan." << endl;
+                    } else {
+                        katalogBST = deleteBSTByKode(katalogBST, kode);
+                        cout << "[OK] Paket '" << kode << "' berhasil dihapus dari Katalog BST." << endl;
+                    }
                 }
                 pauseScreen();
                 break;

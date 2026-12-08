@@ -102,14 +102,13 @@ void tampilkanSemuaMLL(const MLLBengkel& L);
 int hitungTotalBiayaPelanggan(NodeParentPelanggan* p);
 
 // ============================================================================
-// PROTOTIPE FUNGSI BINARY SEARCH TREE (CRUD + INORDER + SEARCH)
+// PROTOTIPE FUNGSI BINARY SEARCH TREE (KEY: KODE PAKET UNIK)
 // ============================================================================
 NodeBSTPaket* insertBST(NodeBSTPaket* root, string kode, string nama, int harga);
-NodeBSTPaket* searchBSTByHarga(NodeBSTPaket* root, int harga);
 NodeBSTPaket* searchBSTByKode(NodeBSTPaket* root, string kode);
-NodeBSTPaket* deleteBST(NodeBSTPaket* root, int harga);
-NodeBSTPaket* findMinBST(NodeBSTPaket* root);
-NodeBSTPaket* findMaxBST(NodeBSTPaket* root);
+NodeBSTPaket* deleteBSTByKode(NodeBSTPaket* root, string kode);
+NodeBSTPaket* findMinKodeBST(NodeBSTPaket* root);
+void cariMinMaxHargaBST(NodeBSTPaket* root, NodeBSTPaket*& minNode, NodeBSTPaket*& maxNode);
 void inorderBST(NodeBSTPaket* root);
 
 // ============================================================================
